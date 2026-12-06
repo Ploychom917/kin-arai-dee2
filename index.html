@@ -180,16 +180,27 @@ footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut);text-align:cen
 .trk i{display:block;height:100%;background:var(--red);border-radius:999px;transition:width .5s ease}
 .row .ct{text-align:right;font-family:Mitr,sans-serif;font-size:18px;white-space:nowrap}
 .row .who{grid-column:2/4;font-size:14px;color:var(--mut)}
+#ask{border:0;border-radius:22px;padding:26px;width:min(400px,92vw);background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#ask::backdrop{background:rgba(30,10,8,.55)}
+#ask h3{font-size:26px;margin-bottom:4px}#ask p{margin:0 0 14px;color:var(--mut)}
+#ask input{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.dact{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.dact .vbtn{margin:0}
 .lnk{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--red);text-decoration:underline}
 @media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 5.5em}.row .trk{grid-column:1/3;grid-row:2}.row .who{grid-column:1/3}}
 </style>
 <section class="band vote" id="voteSec">
   <div class="wrap">
     <h2>ผลโหวตของแก๊ง</h2>
-    <div class="me"><label for="nick">ชื่อเล่นของคุณ</label><input id="nick" maxlength="30" placeholder="ใส่ชื่อก่อนโหวต" autocomplete="nickname"><button class="lnk" id="unvote" hidden>ยกเลิกโหวตของฉัน</button></div>
+    <div class="me"><label for="nick">โหวตในชื่อ</label><input id="nick" maxlength="30" placeholder="ใส่ตอนกดโหวตก็ได้" autocomplete="nickname"><button class="lnk" id="unvote" hidden>ยกเลิกโหวตของฉัน</button></div>
     <p class="vs" id="vs">กำลังโหลดผลโหวต…</p>
     <div id="win"></div>
     <div id="bars"></div>
+    <dialog id="ask"><form id="askF">
+      <h3>ใครโหวตเอ่ย?</h3>
+      <p id="askShop"></p>
+      <input id="askName" maxlength="30" placeholder="ชื่อเล่นของคุณ" autocomplete="nickname" required>
+      <div class="dact"><button type="button" class="lnk" id="askNo">ยกเลิก</button><button type="submit" class="vbtn" aria-pressed="true">โหวตเลย</button></div>
+    </form></dialog>
     <p class="note">คนละ 1 เสียง ใช้ชื่อเล่นเดิมเพื่อเปลี่ยนใจได้ ทุกคนเห็นว่าใครโหวตร้านไหน ผลอัปเดตเองทุก 20 วินาที</p>
   </div>
 </section>
@@ -302,7 +313,7 @@ window.addEventListener("resize",upd);
 
 /* ===== ระบบโหวต (Google Sheets + Apps Script) =====
    วางลิงก์ Web app ที่ได้จาก Apps Script ไว้ในเครื่องหมายคำพูดด้านล่าง */
-const API="https://script.google.com/macros/s/AKfycbxUNC336pnI4M5v3ma0wQuu16TzX1CEszP-2WwUGj1qVWhzGHuaGedmKpYTUEnHSRFwPA/exec";
+const API="";
 
 const vs=document.getElementById("vs"),bars=document.getElementById("bars"),win=document.getElementById("win"),unv=document.getElementById("unvote"),nick=document.getElementById("nick");
 try{nick.value=localStorage.getItem("eatNick")||""}catch(e){}
@@ -315,7 +326,7 @@ function drawVotes(){
   const total=Object.values(cnt).reduce((a,b)=>a+b,0);
   const rows=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   syncMine();
-  if(!total){win.innerHTML="";bars.innerHTML="";vs.textContent="ยังไม่มีใครโหวต ใส่ชื่อเล่นแล้วกด «โหวตร้านนี้» ที่สไลด์ด้านบนได้เลย";return}
+  if(!total){win.innerHTML="";bars.innerHTML="";vs.textContent="ยังไม่มีใครโหวต กด «โหวตร้านนี้» ที่สไลด์ด้านบนได้เลย";return}
   vs.textContent=`โหวตแล้ว ${total} คน`+(myPick?` · คุณเลือก ${myPick}`:"");
   const top=cnt[rows[0]],lead=rows.filter(n=>cnt[n]===top);
   win.innerHTML=`<div class="win">${lead.length>1?"เสมอกันอยู่: "+lead.map(esc).join(" กับ "):"นำอยู่: "+esc(lead[0])} (${top} เสียง)</div>`;
@@ -332,11 +343,17 @@ async function call(params){
 async function load(){if(!API)return;try{await call({action:"list"})}catch(e){vs.textContent="โหลดผลโหวตไม่ได้ ลองรีเฟรชหน้าอีกที"}}
 async function castVote(pick){
   const name=nick.value.trim();
-  if(!name){vs.textContent="ใส่ชื่อเล่นก่อนนะ แล้วค่อยกดโหวต";nick.focus();document.getElementById("voteSec").scrollIntoView({behavior:"smooth"});return}
+  if(!name){if(pick)askName(pick);return}
   if(busy)return;busy=true;markBtns();vs.textContent="กำลังส่งโหวต…";
   try{await call({action:"vote",name,pick:pick||""})}catch(e){vs.textContent="โหวตไม่สำเร็จ ลองใหม่อีกที"}
   busy=false;markBtns();
 }
+const ask=document.getElementById("ask"),askName_=document.getElementById("askName");let pending=null;
+function askName(pick){pending=pick;document.getElementById("askShop").textContent="ใส่ชื่อเล่นครั้งเดียว แล้วจะโหวต "+pick+" ให้เลย";askName_.value="";
+  if(ask.showModal){ask.showModal();askName_.focus()}else{const n=(window.prompt("ชื่อเล่นของคุณ")||"").trim();if(n){setNick(n);castVote(pick)}}}
+function setNick(n){nick.value=n;try{localStorage.setItem("eatNick",n)}catch(e){}syncMine()}
+document.getElementById("askF").addEventListener("submit",e=>{e.preventDefault();const n=askName_.value.trim();if(!n)return;ask.close();setNick(n);if(pending)castVote(pending);pending=null});
+document.getElementById("askNo").addEventListener("click",()=>{pending=null;ask.close()});
 nick.addEventListener("input",()=>{try{localStorage.setItem("eatNick",nick.value.trim())}catch(e){}syncMine()});
 deck.addEventListener("click",e=>{const b=e.target.closest(".vbtn");if(b)castVote(b.dataset.v===myPick?null:b.dataset.v)});
 unv.addEventListener("click",()=>castVote(null));
