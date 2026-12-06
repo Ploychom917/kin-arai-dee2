@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วันนี้กินอะไรดี</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@500;600&family=IBM+Plex+Sans+Thai:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: เพื่อนชวนเพื่อนไปกิน สนุก ตรงไปตรงมา
+   IDEA: ป้ายเมนูร้านในห้าง + สไลด์ที่เลื่อนทีละร้าน
+   PICTURE: หม้อชาบูเดือดข้างเตาปิ้งย่าง มีควันลอย
+   COLOUR and TYPE: แดงพริกเต็มแถบ, ขาว, หมึกเข้ม, เหลืองไข่แดงเป็นจุดเน้น; Mitr + IBM Plex Sans Thai
+   LAYOUT: แถบแดงหัว > ตัวกรอง > สไลด์ร้าน > ตารางรวม */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#170d0c);--ink:light-dark(#1f1210,#fbeee9);--soft:light-dark(#fdf1ee,#2a1715);--line:light-dark(#efd9d3,#45261f);--red:#d7301f;--yolk:#ffc93c;--mut:light-dark(#6b4a44,#d4b2aa)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Thai",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Mitr,"IBM Plex Sans Thai",sans-serif;font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid var(--yolk);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--red);color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero h1{font-size:clamp(36px,6vw,56px)}
+.hero p{font-size:17px;max-width:34em;opacity:.95}
+.hero .go{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.btn{min-height:44px;padding:10px 20px;border-radius:999px;border:2px solid #fff;background:transparent;color:#fff;font-weight:600}
+.btn.solid{background:var(--yolk);border-color:var(--yolk);color:#2b1300}
+.scene{width:100%;height:auto;max-height:360px}
+.steam{animation:rise 3.5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.steam:nth-child(2){animation-delay:1.1s}.steam:nth-child(3){animation-delay:2.2s}
+@keyframes rise{0%{opacity:0;transform:translateY(12px)}40%{opacity:.75}100%{opacity:0;transform:translateY(-26px)}}
+@media(max-width:600px){.hero .wrap{grid-template-columns:1fr}.scene{max-height:240px}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>คืนนี้ชาบู หรือ ปิ้งย่าง?</h1>
+      <p>รวมร้านดังตามห้างที่แก๊งเราไปบ่อย กดเลือกว่าอยากกินแนวไหน งบเท่าไหร่ แล้วเลื่อนดูทีละร้านเหมือนดูสไลด์ได้เลย</p>
+      <div class="go">
+        <button class="btn solid" id="toPick">เลือกตามความชอบ</button>
+        <button class="btn" id="rand">สุ่มให้เลย 1 ร้าน</button>
+      </div>
+    </div>
+    <svg class="scene" viewBox="0 0 520 340" role="img" aria-label="หม้อชาบูกับเตาปิ้งย่าง">
+      <defs>
+        <radialGradient id="soup" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#e8641e"/></radialGradient>
+        <linearGradient id="pot" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#dcdcdc"/><stop offset="1" stop-color="#8d8d8d"/></linearGradient>
+        <linearGradient id="grill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a3a36"/><stop offset="1" stop-color="#1e1513"/></linearGradient>
+        <radialGradient id="coal" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd36b"/><stop offset=".6" stop-color="#ff6a1f"/><stop offset="1" stop-color="#b5200f"/></radialGradient>
+      </defs>
+      <ellipse cx="260" cy="312" rx="240" ry="20" fill="#8e1a0f" opacity=".45"/>
+      <rect x="20" y="250" width="480" height="62" rx="14" fill="#a8210f"/>
+      <rect x="20" y="250" width="480" height="8" rx="4" fill="#f2563f"/>
+      <!-- pot -->
+      <g>
+        <ellipse cx="150" cy="250" rx="112" ry="20" fill="#6d1408" opacity=".5"/>
+        <path d="M44 170 h212 v58 a106 26 0 0 1 -212 0z" fill="url(#pot)"/>
+        <ellipse cx="150" cy="170" rx="106" ry="28" fill="#f4f4f4"/>
+        <ellipse cx="150" cy="172" rx="94" ry="22" fill="url(#soup)"/>
+        <path d="M150 150 v44" stroke="#c9c9c9" stroke-width="6"/>
+        <ellipse cx="108" cy="170" rx="18" ry="7" fill="#f7c6b8"/><ellipse cx="190" cy="176" rx="20" ry="6" fill="#e8908a"/>
+        <circle cx="122" cy="182" r="6" fill="#fff4d6"/><circle cx="176" cy="162" r="5" fill="#fff4d6"/>
+        <path d="M86 168 q8 -10 18 0" stroke="#5fa04a" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <rect x="26" y="182" width="22" height="10" rx="5" fill="#9a9a9a"/><rect x="252" y="182" width="22" height="10" rx="5" fill="#9a9a9a"/>
+      </g>
+      <g fill="#fff" opacity=".7"><path class="steam" d="M110 130 q-12 -18 0 -36 q12 -18 0 -36" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path class="steam" d="M150 128 q-12 -18 0 -36 q12 -18 0 -36" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/><path class="steam" d="M190 130 q-12 -18 0 -36 q12 -18 0 -36" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"/></g>
+      <!-- grill -->
+      <g>
+        <ellipse cx="392" cy="250" rx="100" ry="18" fill="#6d1408" opacity=".5"/>
+        <path d="M300 196 h184 l-14 52 h-156z" fill="url(#grill)"/>
+        <ellipse cx="392" cy="196" rx="94" ry="22" fill="#2d211e"/>
+        <ellipse cx="392" cy="198" rx="82" ry="17" fill="url(#coal)"/>
+        <g stroke="#9b8a85" stroke-width="3"><path d="M318 190 h148"/><path d="M314 198 h156"/><path d="M318 206 h148"/></g>
+        <path d="M344 186 q22 -10 44 0 q-22 14 -44 0z" fill="#c2412d"/><path d="M350 186 h32" stroke="#f3d1c4" stroke-width="3"/>
+        <path d="M398 196 q22 -10 44 0 q-22 14 -44 0z" fill="#b3352a"/><path d="M404 196 h32" stroke="#f3d1c4" stroke-width="3"/>
+        <circle cx="430" cy="182" r="9" fill="#ffd96b"/>
+      </g>
+      <g opacity=".55"><path class="steam" d="M372 164 q-10 -16 0 -32 q10 -16 0 -32" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path class="steam" d="M414 168 q-10 -16 0 -32 q10 -16 0 -32" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.pick{background:var(--soft);border-bottom:1px solid var(--line)}
+.pick h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:6px}
+.pick .sub{color:var(--mut);margin:0 0 18px}
+.grp{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 14px;align-items:center;padding:10px 0;border-top:1px dashed var(--line)}
+.grp b{font-family:Mitr,sans-serif;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.found{margin-top:14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.found strong{font-family:Mitr,sans-serif;font-size:20px}
+.clear{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--red);text-decoration:underline}
+@media(max-width:600px){.grp{grid-template-columns:1fr}}
+</style>
+<section class="band pick" id="pick">
+  <div class="wrap">
+    <h2>อยากกินแนวไหน กดเลือกได้หลายอัน</h2>
+    <p class="sub">ไม่เลือกหมวดไหนเลย = เอาหมดในหมวดนั้น</p>
+    <div class="grp"><b>ประเภท</b><div class="chips" data-k="type"></div></div>
+    <div class="grp"><b>สไตล์</b><div class="chips" data-k="cui"></div></div>
+    <div class="grp"><b>งบต่อคน</b><div class="chips" data-k="bud"></div></div>
+    <div class="grp"><b>แบบไหน</b><div class="chips" data-k="mode"></div></div>
+    <div class="found"><strong id="count"></strong><button class="clear" id="clear">ล้างตัวเลือก</button></div>
+  </div>
+</section>
+
+<style>
+.deck-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.deck-head h2{font-size:clamp(26px,3.4vw,34px)}
+.nav{display:flex;gap:8px;align-items:center}
+.nav button{width:48px;height:48px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:20px}
+.nav button:disabled{opacity:.3;cursor:default}
+.pos{font-family:Mitr,sans-serif;min-width:4.5em;text-align:center;white-space:nowrap}
+.deck{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:12px;scrollbar-width:thin}
+.slide{flex:0 0 min(100%,880px);scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);border-radius:22px;overflow:hidden;background:var(--soft);border:1px solid var(--line)}
+.slide .art{display:grid;place-items:center;padding:28px;color:#fff;position:relative;min-height:260px}
+.slide .art .big{font-family:Mitr,sans-serif;font-size:clamp(30px,4.5vw,46px);line-height:1.05;text-align:center}
+.slide .art .tag{position:absolute;top:16px;left:16px;background:rgba(255,255,255,.2);padding:4px 12px;border-radius:999px;font-size:14px}
+.slide .body{padding:clamp(20px,3vw,34px);display:flex;flex-direction:column;gap:12px}
+.slide h3{font-size:clamp(24px,3vw,32px)}
+.price{font-family:Mitr,sans-serif;font-size:22px;white-space:nowrap}
+.price small{font-family:"IBM Plex Sans Thai",sans-serif;font-size:14px;color:var(--mut);font-weight:400}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills span{font-size:14px;padding:3px 10px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.must{border-left:4px solid var(--yolk);padding-left:12px}
+.must b{display:block;font-size:14px;color:var(--mut);font-weight:600}
+.slide p{margin:0}
+.empty{padding:40px;text-align:center;border:2px dashed var(--line);border-radius:22px;width:100%}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+@media(max-width:600px){.slide{grid-template-columns:1fr}.slide .art{min-height:150px}}
+</style>
+<section class="band" id="deckSec">
+  <div class="wrap">
+    <div class="deck-head">
+      <h2>ร้านที่เข้ากับแก๊งเรา</h2>
+      <div class="nav"><button id="prev" aria-label="ร้านก่อนหน้า">←</button><span class="pos" id="pos"></span><button id="next" aria-label="ร้านถัดไป">→</button></div>
+    </div>
+    <div class="deck" id="deck" tabindex="0" aria-label="สไลด์ร้านอาหาร"></div>
+    <p class="note">ราคาเป็นช่วงประมาณต่อคน ร้านปรับราคา/โปรบ่อยมาก และบางสาขาเมนูไม่เหมือนกัน เช็คหน้าร้านหรือแอปก่อนไปนะ</p>
+  </div>
+</section>
+
+<style>
+.all{background:var(--soft);border-top:1px solid var(--line)}
+.all h2{font-size:clamp(24px,3vw,30px);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;background:var(--bg);border-radius:14px;overflow:hidden}
+th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Mitr,sans-serif;font-weight:500;background:var(--red);color:#fff}
+td.n{text-align:right;white-space:nowrap}
+tr.off{opacity:.38}
+tr{cursor:pointer}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.6em;color:var(--mut)}}
+footer{padding:24px max(5vw,16px);font-size:13px;color:var(--mut);text-align:center}
+</style>
+<style>
+.vbtn{align-self:flex-start;min-height:44px;padding:10px 22px;border-radius:999px;border:2px solid var(--red);background:var(--bg);color:var(--red);font-weight:600;margin-top:auto}
+.vbtn[aria-pressed=true]{background:var(--red);color:#fff}
+.vbtn:disabled{opacity:.5;cursor:default}
+.vote{border-top:1px solid var(--line)}
+.vote h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
+.me{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.me label{font-weight:600}
+.me input{font:inherit;font-size:16px;min-height:44px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:min(260px,100%)}
+.me input:focus-visible{outline:3px solid var(--yolk);outline-offset:1px}
+.vs{color:var(--mut);margin:0 0 18px}
+.win{background:var(--yolk);color:#2b1300;border-radius:18px;padding:18px 22px;margin-bottom:18px;font-family:Mitr,sans-serif;font-size:clamp(20px,2.6vw,26px)}
+.row{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 5.5em;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--line)}
+.row .nm{font-weight:600}
+.trk{height:22px;border-radius:999px;background:var(--soft);overflow:hidden}
+.trk i{display:block;height:100%;background:var(--red);border-radius:999px;transition:width .5s ease}
+.row .ct{text-align:right;font-family:Mitr,sans-serif;font-size:18px;white-space:nowrap}
+.row .who{grid-column:2/4;font-size:14px;color:var(--mut)}
+.lnk{min-height:44px;padding:8px 14px;border:0;background:none;color:var(--red);text-decoration:underline}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) 5.5em}.row .trk{grid-column:1/3;grid-row:2}.row .who{grid-column:1/3}}
+</style>
+<section class="band vote" id="voteSec">
+  <div class="wrap">
+    <h2>ผลโหวตของแก๊ง</h2>
+    <div class="me"><label for="nick">ชื่อเล่นของคุณ</label><input id="nick" maxlength="30" placeholder="ใส่ชื่อก่อนโหวต" autocomplete="nickname"><button class="lnk" id="unvote" hidden>ยกเลิกโหวตของฉัน</button></div>
+    <p class="vs" id="vs">กำลังโหลดผลโหวต…</p>
+    <div id="win"></div>
+    <div id="bars"></div>
+    <p class="note">คนละ 1 เสียง ใช้ชื่อเล่นเดิมเพื่อเปลี่ยนใจได้ ทุกคนเห็นว่าใครโหวตร้านไหน ผลอัปเดตเองทุก 20 วินาที</p>
+  </div>
+</section>
+
+<section class="band all">
+  <div class="wrap">
+    <h2>เทียบทุกร้านในหน้าเดียว</h2>
+    <table class="stack"><thead><tr><th>ร้าน</th><th>ประเภท</th><th>สไตล์</th><th>แบบ</th><th>ราคาต่อคน</th></tr></thead><tbody id="tb"></tbody></table>
+    <p class="note">แถวจาง = ไม่ตรงกับตัวเลือกตอนนี้ กดแถวไหนก็ได้เพื่อเปิดสไลด์ร้านนั้น</p>
+  </div>
+</section>
+<footer>ทำไว้ให้แก๊งเลือกร้าน · ข้อมูลร้านสรุปแบบคร่าวๆ ราคาอาจเปลี่ยนตามสาขาและช่วงโปร</footer>
+
+<script>
+{
+const OPT={
+  type:[["shabu","ชาบู / สุกี้"],["grill","ปิ้งย่าง"]],
+  cui:[["jp","ญี่ปุ่น"],["kr","เกาหลี"],["th","ไทย"],["cn","จีน"]],
+  bud:[["1","ไม่เกิน 350"],["2","350–600"],["3","600 ขึ้นไป"]],
+  mode:[["buf","บุฟเฟ่ต์"],["ala","สั่งเป็นจาน"]]
+};
+const CUI={jp:"ญี่ปุ่น",kr:"เกาหลี",th:"ไทย",cn:"จีน"};
+const R=[
+ {n:"Bar B Q Plaza",type:"grill",cui:"th",mode:["buf","ala"],bud:"2",p:"~399–600",who:["gang","fam"],c:"#2e8b57",short:"พี่ก้อน",
+  d:"ปิ้งย่างกระทะทรงโดมเจ้าเก่า มีเกือบทุกห้าง ปีนี้ยกเครื่องเมนูใหม่ และมีบุฟเฟ่ต์ GON BUFFET เริ่มราว 399",
+  m:"เนื้อ/หมูหมักสูตรร้าน, ข้าวผัดกระทะตอนท้าย"},
+ {n:"บาร์บีคิวรีสอร์ท",type:"grill",cui:"th",mode:["buf"],bud:"1",p:"~320–400",who:["gang","fam"],c:"#0f7c8c",short:"กุ้งเผา",
+  d:"บุฟเฟ่ต์หมูกระทะ + ทะเลเผา ร้านลานกว้างบรรยากาศสวนๆ เป็นสาขาเดี่ยว (ไม่ได้อยู่ในห้าง) มีที่จอดรถ เปิดบ่ายถึงเที่ยงคืน เหมาะไปกันเยอะๆ",
+  m:"กุ้งเผา, หมูกระทะ, เพิ่มเตาย่างซีฟู้ด"},
+ {n:"Shabushi",type:"shabu",cui:"jp",mode:["buf"],bud:"2",p:"~459–641",who:["gang","fam"],c:"#c8102e",short:"สายพาน",
+  d:"ชาบูสายพาน + ซูชิไม่อั้น 90 นาที มีหลายระดับราคา ระดับบนสุดได้เนื้อนำเข้าและซูชิหน้าพิเศษ",
+  m:"ซูชิจากสายพาน, น้ำซุปสุกี้ญี่ปุ่น"},
+ {n:"MK สุกี้",type:"shabu",cui:"th",mode:["ala","buf"],bud:"2",p:"~350–550",who:["fam","gang"],c:"#b5121b",short:"MK",
+  d:"สุกี้น้ำซุปใสแบบไทย สั่งเป็นจานหรือเลือกชุดบุฟเฟ่ต์ตามสาขา กินง่ายถูกใจผู้ใหญ่",
+  m:"เป็ดย่าง MK, เกี๊ยวกุ้ง, น้ำจิ้มสุกี้สูตรร้าน"},
+ {n:"Sukishi",type:"grill",cui:"kr",mode:["buf","ala"],bud:"2",p:"~450–650",who:["gang","fam"],c:"#7a1f2b",short:"ย่างเกาหลี",
+  d:"ปิ้งย่างเกาหลีบนเตาถ่าน มีทั้งบุฟเฟ่ต์และสั่งเป็นชุด เครื่องเคียงเกาหลีเติมได้",
+  m:"หมูสามชั้น, เนื้อหมักซอสเกาหลี, กิมจิ"},
+ {n:"Hot Pot",type:"shabu",cui:"th",mode:["buf"],bud:"1",p:"~299–399",who:["gang","fam"],c:"#e0531f",short:"คุ้ม",
+  d:"บุฟเฟ่ต์สุกี้ชาบูราคาจับต้องได้ มีของทอด ของหวาน ไอศกรีม เหมาะมื้อกินจุไม่ต้องคิดเยอะ",
+  m:"ซุปหลายแบบ, ไอศกรีมตบท้าย"},
+ {n:"สุกี้ตี๋น้อย",type:"shabu",cui:"th",mode:["buf"],bud:"1",p:"~219–259",who:["gang"],c:"#f2a900",short:"ดึกได้",
+  d:"บุฟเฟ่ต์สุกี้ราคาประหยัดที่คิวยาวสุดๆ ส่วนใหญ่เป็นสาขาเดี่ยวไม่ใช่ในห้าง เปิดถึงดึก เหมาะสายกินหลังเที่ยว",
+  m:"หมูนุ่ม, เกี๊ยวทอด, ไอติม"},
+ {n:"Haidilao",type:"shabu",cui:"cn",mode:["ala"],bud:"3",p:"~600–900",who:["gang","fam"],c:"#9e1b1b",short:"หม่าล่า",
+  d:"หม้อไฟจีนสายเผ็ดชา สั่งเป็นจาน ขึ้นชื่อเรื่องบริการ มีโชว์ดึงเส้น ระหว่างรอคิวมีขนมให้",
+  m:"ซุปหม่าล่า, เส้นดึงสด, บาร์น้ำจิ้มทำเอง"},
+ {n:"Penguin Eat Shabu",type:"shabu",cui:"th",mode:["buf","ala"],bud:"2",p:"~400–600",who:["gang"],c:"#1f6fb2",short:"เพนกวิน",
+  d:"ชาบูสไตล์วัยรุ่น ร้านสดใส มีทั้งบุฟเฟ่ต์และสั่งเป็นชุด ถ่ายรูปสนุก",
+  m:"เนื้อสไลด์, น้ำจิ้มซีฟู้ดสูตรร้าน"},
+ {n:"Mo-Mo-Paradise",type:"shabu",cui:"jp",mode:["buf"],bud:"3",p:"~650–1,000",who:["fam","gang"],c:"#5b3a29",short:"สุกี้ยากี้",
+  d:"สุกี้ยากี้ญี่ปุ่นแบบจุ่มไข่ บุฟเฟ่ต์เนื้อคุณภาพ เหมาะมื้อฉลองหรือวันเงินเดือนออก",
+  m:"สุกี้ยากี้จุ่มไข่, เนื้อวากิวคอร์ส"},
+ {n:"Gyu-Kaku",type:"grill",cui:"jp",mode:["ala","buf"],bud:"3",p:"~600–1,000",who:["gang","fam"],c:"#3b2a20",short:"ยากินิกุ",
+  d:"ยากินิกุญี่ปุ่นบนตะแกรง สั่งเป็นจานหรือคอร์สบุฟเฟ่ต์ตามสาขา บรรยากาศสังสรรค์หลังเลิกงาน",
+  m:"เนื้อคารุบิ, ลิ้นวัวเกลือ"},
+ {n:"AKA",type:"grill",cui:"jp",mode:["buf","ala"],bud:"3",p:"~600–900",who:["gang"],c:"#a3121e",short:"เนื้อไม่อั้น",
+  d:"ยากินิกุญี่ปุ่นมีทั้งบุฟเฟ่ต์และสั่งจาน เน้นเนื้อหลายส่วน มีหลายสาขาตามห้าง",
+  m:"เนื้อติดมันหลายส่วน, ข้าวกระเทียม"},
+ {n:"Yakiniku Like",type:"grill",cui:"jp",mode:["ala"],bud:"1",p:"~200–400",who:["solo"],c:"#d41f2c",short:"เตาส่วนตัว",
+  d:"ปิ้งย่างคนเดียวมีเตาส่วนตัว สั่งเป็นเซ็ตกับข้าว เข้าเร็วออกเร็ว เหมาะมื้อกลางวันหรือมาคนเดียว",
+  m:"เซ็ตเนื้อคารุบิ + ข้าว"},
+ {n:"Pepper Lunch",type:"grill",cui:"jp",mode:["ala"],bud:"1",p:"~200–350",who:["solo","fam"],c:"#e46f1e",short:"กระทะร้อน",
+  d:"ข้าวผัดเนื้อบนกระทะเหล็กร้อน คลุกเองที่โต๊ะ ไม่ใช่ปิ้งย่างจริงจังแต่ได้ฟีลเสียงฉ่า ราคาเบา",
+  m:"Beef Pepper Rice"}
+];
+const sel={type:new Set(),cui:new Set(),bud:new Set(),mode:new Set()};
+const store={get(){try{return JSON.parse(localStorage.getItem("eatPick")||"{}")}catch(e){return{}}},set(v){try{localStorage.setItem("eatPick",JSON.stringify(v))}catch(e){}}};
+const saved=store.get();for(const k in sel)(saved[k]||[]).forEach(v=>{if(OPT[k].some(o=>o[0]===v))sel[k].add(v)});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fit=r=>(!sel.type.size||sel.type.has(r.type))&&(!sel.cui.size||sel.cui.has(r.cui))&&(!sel.bud.size||sel.bud.has(r.bud))&&(!sel.mode.size||r.mode.some(m=>sel.mode.has(m)));
+const lab=(k,v)=>OPT[k].find(o=>o[0]===v)[1];
+document.querySelectorAll(".chips").forEach(box=>{const k=box.dataset.k;
+  box.innerHTML=OPT[k].map(([v,t])=>`<button class="chip" data-v="${v}" aria-pressed="${sel[k].has(v)}">${t}</button>`).join("");
+  box.addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;const v=b.dataset.v;sel[k].has(v)?sel[k].delete(v):sel[k].add(v);b.setAttribute("aria-pressed",sel[k].has(v));render();});
+});
+const deck=document.getElementById("deck"),pos=document.getElementById("pos"),prev=document.getElementById("prev"),next=document.getElementById("next");
+let list=[];let myPick=null,votes=[],busy=false;
+function slide(r){return `<article class="slide" data-n="${esc(r.n)}">
+  <div class="art" style="background:${r.c}"><span class="tag">${r.type==="shabu"?"ชาบู / สุกี้":"ปิ้งย่าง"}</span><div class="big">${esc(r.short)}</div></div>
+  <div class="body"><h3>${esc(r.n)}</h3>
+   <div class="price">${esc(r.p)} บาท <small>ต่อคน (ประมาณ)</small></div>
+   <div class="pills"><span>${CUI[r.cui]}</span>${r.mode.map(m=>`<span>${lab("mode",m)}</span>`).join("")}</div>
+   <p>${esc(r.d)}</p>
+   <div class="must"><b>ต้องลอง</b>${esc(r.m)}</div>
+   <button class="vbtn" data-v="${esc(r.n)}" aria-pressed="${myPick===r.n}">${myPick===r.n?"✓ โหวตร้านนี้แล้ว":"โหวตร้านนี้"}</button>
+  </div></article>`}
+function render(){
+  const o={};for(const k in sel)o[k]=[...sel[k]];store.set(o);
+  list=R.filter(fit);
+  document.getElementById("count").textContent=list.length?`เจอ ${list.length} ร้านที่ใช่`:"ยังไม่มีร้านที่ตรงทุกข้อ";
+  deck.innerHTML=list.length?list.map(slide).join(""):`<div class="empty">ลองเอาบางตัวเลือกออก เช่น งบ หรือ สไตล์ แล้วจะเจอร้านเพิ่ม</div>`;
+  deck.scrollLeft=0;
+  document.getElementById("tb").innerHTML=R.map(r=>`<tr class="${fit(r)?"":"off"}" data-n="${esc(r.n)}"><td><b>${esc(r.n)}</b></td><td>${r.type==="shabu"?"ชาบู / สุกี้":"ปิ้งย่าง"}</td><td>${CUI[r.cui]}</td><td>${r.mode.map(m=>lab("mode",m)).join(", ")}</td><td class="n">${esc(r.p)} ฿</td></tr>`).join("");
+  upd();
+}
+function idx(){const w=deck.firstElementChild?deck.firstElementChild.getBoundingClientRect().width+18:1;return Math.round(deck.scrollLeft/w)}
+function go(i){const s=deck.querySelectorAll(".slide")[i];if(s)deck.scrollTo({left:s.offsetLeft-deck.offsetLeft,behavior:"smooth"})}
+function upd(){const n=list.length,i=Math.min(idx(),Math.max(n-1,0));pos.textContent=n?`${i+1} / ${n}`:"0 / 0";prev.disabled=!n||i<=0;next.disabled=!n||i>=n-1}
+deck.addEventListener("scroll",()=>requestAnimationFrame(upd));
+prev.addEventListener("click",()=>go(idx()-1));next.addEventListener("click",()=>go(idx()+1));
+document.addEventListener("keydown",e=>{if(e.target.closest("input,textarea"))return;if(e.key==="ArrowRight"){go(idx()+1)}if(e.key==="ArrowLeft"){go(idx()-1)}});
+document.getElementById("clear").addEventListener("click",()=>{for(const k in sel)sel[k].clear();document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));render()});
+document.getElementById("toPick").addEventListener("click",()=>document.getElementById("pick").scrollIntoView({behavior:"smooth"}));
+function openShop(name){let i=list.findIndex(r=>r.n===name);if(i<0){for(const k in sel)sel[k].clear();document.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed","false"));render();i=list.findIndex(r=>r.n===name)}
+  document.getElementById("deckSec").scrollIntoView({behavior:"smooth"});setTimeout(()=>go(i),350)}
+document.getElementById("rand").addEventListener("click",()=>{const pool=list.length?list:R;openShop(pool[Math.floor(Math.random()*pool.length)].n)});
+document.getElementById("tb").addEventListener("click",e=>{const tr=e.target.closest("tr");if(tr)openShop(tr.dataset.n)});
+window.addEventListener("resize",upd);
+
+/* ===== ระบบโหวต (Google Sheets + Apps Script) =====
+   วางลิงก์ Web app ที่ได้จาก Apps Script ไว้ในเครื่องหมายคำพูดด้านล่าง */
+const API="";
+
+const vs=document.getElementById("vs"),bars=document.getElementById("bars"),win=document.getElementById("win"),unv=document.getElementById("unvote"),nick=document.getElementById("nick");
+try{nick.value=localStorage.getItem("eatNick")||""}catch(e){}
+const key=s=>s.trim().toLowerCase();
+function syncMine(){const k=key(nick.value);const m=k?votes.find(v=>key(v.name)===k):null;myPick=m?m.pick:null;markBtns();unv.hidden=!myPick}
+function markBtns(){deck.querySelectorAll(".vbtn").forEach(b=>{const on=b.dataset.v===myPick;b.setAttribute("aria-pressed",on);b.textContent=on?"✓ โหวตร้านนี้แล้ว":"โหวตร้านนี้";b.disabled=!API||busy})}
+function drawVotes(){
+  const names=new Set(R.map(r=>r.n));const cnt={},who={};
+  votes.forEach(v=>{if(!names.has(v.pick))return;cnt[v.pick]=(cnt[v.pick]||0)+1;(who[v.pick]=who[v.pick]||[]).push(v.name)});
+  const total=Object.values(cnt).reduce((a,b)=>a+b,0);
+  const rows=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  syncMine();
+  if(!total){win.innerHTML="";bars.innerHTML="";vs.textContent="ยังไม่มีใครโหวต ใส่ชื่อเล่นแล้วกด «โหวตร้านนี้» ที่สไลด์ด้านบนได้เลย";return}
+  vs.textContent=`โหวตแล้ว ${total} คน`+(myPick?` · คุณเลือก ${myPick}`:"");
+  const top=cnt[rows[0]],lead=rows.filter(n=>cnt[n]===top);
+  win.innerHTML=`<div class="win">${lead.length>1?"เสมอกันอยู่: "+lead.map(esc).join(" กับ "):"นำอยู่: "+esc(lead[0])} (${top} เสียง)</div>`;
+  bars.innerHTML=rows.map(n=>`<div class="row"><span class="nm">${esc(n)}</span><span class="trk"><i style="width:${Math.round(cnt[n]/top*100)}%"></i></span><span class="ct">${cnt[n]} (${Math.round(cnt[n]/total*100)}%)</span><span class="who">${who[n].map(esc).join(", ")}</span></div>`).join("");
+}
+async function call(params){
+  const u=API+"?"+new URLSearchParams(params).toString();
+  const res=await fetch(u,{redirect:"follow"});
+  const j=await res.json();
+  if(!j||!Array.isArray(j.votes))throw new Error("bad");
+  votes=j.votes.map(v=>({name:String(v.name||"").slice(0,30),pick:String(v.pick||"")})).filter(v=>v.name);
+  drawVotes();
+}
+async function load(){if(!API)return;try{await call({action:"list"})}catch(e){vs.textContent="โหลดผลโหวตไม่ได้ ลองรีเฟรชหน้าอีกที"}}
+async function castVote(pick){
+  const name=nick.value.trim();
+  if(!name){vs.textContent="ใส่ชื่อเล่นก่อนนะ แล้วค่อยกดโหวต";nick.focus();document.getElementById("voteSec").scrollIntoView({behavior:"smooth"});return}
+  if(busy)return;busy=true;markBtns();vs.textContent="กำลังส่งโหวต…";
+  try{await call({action:"vote",name,pick:pick||""})}catch(e){vs.textContent="โหวตไม่สำเร็จ ลองใหม่อีกที"}
+  busy=false;markBtns();
+}
+nick.addEventListener("input",()=>{try{localStorage.setItem("eatNick",nick.value.trim())}catch(e){}syncMine()});
+deck.addEventListener("click",e=>{const b=e.target.closest(".vbtn");if(b)castVote(b.dataset.v===myPick?null:b.dataset.v)});
+unv.addEventListener("click",()=>castVote(null));
+render();
+if(!API){vs.textContent="ยังไม่ได้เชื่อมระบบโหวต (ใส่ลิงก์ Apps Script ในตัวแปร API ในไฟล์นี้)";markBtns()}
+else{load();setInterval(()=>{if(!document.hidden&&!busy)load()},20000)}
+}
+</script>
+</body>
+</html>
